@@ -579,8 +579,13 @@ export function testMessagingPlatform(platformId: string): Promise<MessagingPlat
 }
 
 export function getCronJobs(): Promise<CronJob[]> {
+  // Scope to the active profile. `profile` on a desktop request only selects the
+  // backend *process*; the cron list endpoint reads scope from the `?profile=` query
+  // (and defaults to "all"), so the active profile must go in the path — mirroring
+  // getSession/getSessionMessages. Unset → "" → legacy all-profiles behavior.
+  const suffix = _apiProfile ? `?profile=${encodeURIComponent(_apiProfile)}` : ''
   return window.hermesDesktop.api<CronJob[]>({
-    path: '/api/cron/jobs'
+    path: `/api/cron/jobs${suffix}`
   })
 }
 
